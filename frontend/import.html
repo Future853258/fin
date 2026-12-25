@@ -1,0 +1,158 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>导入账单 · Fin 个人财务数据平台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312433B'/%3E%3Cpath d='M8 23V14M13.3 23V9M18.6 23v-6M24 23v-9' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="eyebrow">Import</div>
+        <h1 class="page-title">导入账单</h1>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <a class="btn btn-sm" href="bills.html">
+          查看账单
+          <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="grid grid-2">
+        <!-- 上传 -->
+        <div class="card is-upload">
+          <div class="card-head has-border">
+            <div>
+              <div class="card-title">上传微信账单</div>
+              <div class="card-sub">微信 → 我 → 服务 → 钱包 → 账单 → 常见问题 → 下载账单 → 用于个人对账</div>
+            </div>
+          </div>
+          <div class="card-pad">
+            <div class="dropzone" id="dz" tabindex="0" role="button" aria-label="选择或拖入账单文件">
+              <div class="dz-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/></svg>
+              </div>
+              <div class="dz-title">把 .xlsx 拖进来，或点击选择文件</div>
+              <div class="dz-sub">单个文件不超过 10MB · 重复的交易会被自动跳过</div>
+              <div class="dz-file" id="dz-file" hidden></div>
+              <input type="file" id="file" accept=".xlsx" hidden>
+            </div>
+
+            <div class="progress" id="prog-wrap" style="margin-top:16px;display:none">
+              <div class="progress-bar" id="prog"></div>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:16px;align-items:center">
+              <button class="btn btn-primary" id="upload-btn" disabled>开始导入</button>
+              <button class="btn btn-ghost" id="clear-btn" style="display:none">清空</button>
+              <span class="card-sub" id="hint" style="margin-left:auto">选择文件后即可导入</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 说明 -->
+        <div class="card">
+          <div class="card-head has-border">
+            <div>
+              <div class="card-title">导入规则</div>
+              <div class="card-sub">后端 ImportServiceImpl 的实际行为</div>
+            </div>
+          </div>
+          <div class="card-pad">
+            <div class="note">
+              <ol>
+                <li>动态定位表头：不依赖固定行号，微信账单前面十几行说明文字会被跳过；</li>
+                <li>去重键是<b>交易单号</b>，已入库的直接计入「重复」，不会重复插入；</li>
+                <li>单号为空时用 <code>md5(时间|金额|交易对方|类型)</code> 兜底；</li>
+                <li>「收/支」为空或 <code>/</code> 的行识别为<b>转账</b>，不计入收支；</li>
+                <li>不是整体回滚：成功的入库，失败的行返回行号和原因。</li>
+              </ol>
+            </div>
+
+            <div class="section" style="margin-top:22px">
+              <div class="section-title" style="margin-bottom:8px">错误码</div>
+              <table class="table" style="font-size:12.5px">
+                <thead><tr><th style="width:90px">code</th><th>含义</th></tr></thead>
+                <tbody>
+                  <tr><td class="num">1001</td><td>参数校验失败（未选择文件等）</td></tr>
+                  <tr><td class="num">1002</td><td>文件格式不支持（非 .xlsx / 文件损坏）</td></tr>
+                  <tr><td class="num">1003</td><td>文件超过 10MB</td></tr>
+                  <tr><td class="num">1004</td><td>未识别到表头</td></tr>
+                  <tr><td class="num">9999</td><td>系统异常</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 结果 -->
+      <section class="card section" id="result-card" hidden>
+        <div class="card-head has-border">
+          <div>
+            <div class="card-title">导入结果</div>
+            <div class="card-sub" id="res-sub">—</div>
+          </div>
+          <div class="card-tools">
+            <a class="btn btn-sm" href="bills.html">查看账单 →</a>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="tiles">
+            <div class="tile">
+              <div class="tile-label">数据行</div>
+              <div class="tile-value" id="r-total">0</div>
+            </div>
+            <div class="tile is-ok">
+              <div class="tile-label">新增</div>
+              <div class="tile-value" id="r-success">0</div>
+            </div>
+            <div class="tile is-warn">
+              <div class="tile-label">重复跳过</div>
+              <div class="tile-value" id="r-duplicate">0</div>
+            </div>
+            <div class="tile is-err">
+              <div class="tile-label">失败</div>
+              <div class="tile-value" id="r-failed">0</div>
+            </div>
+          </div>
+          <div id="errors-slot" style="margin-top:18px"></div>
+        </div>
+      </section>
+
+      <!-- 历史 -->
+      <section class="card section">
+        <div class="card-head has-border">
+          <div>
+            <div class="card-title">最近导入</div>
+            <div class="card-sub">浏览器本地记录（localStorage），换台机器就没了</div>
+          </div>
+          <div class="card-tools">
+            <button class="btn btn-sm btn-ghost" id="clear-history">清空记录</button>
+          </div>
+        </div>
+        <div class="card-pad" id="history-slot"></div>
+      </section>
+
+      <p class="note" style="margin-top:26px">
+        数据来源：<code>POST /api/bills/import</code>（multipart/form-data，键名 <code>file</code>）·
+        Nginx 已放开 <code>client_max_body_size 12m</code>，否则 1MB 以上会被 413 拦在网关层
+      </p>
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/import.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.fin.mapper.BillMapper">
+
+    <insert id="insertBatch">
+        INSERT INTO t_bill (
+        user_id,
+        txn_time,
+        txn_type,
+        amount,
+        category_id,
+        merchant,
+        product,
+        payment_method,
+        status,
+        txn_no,
+        mch_no,
+        from_account,
+        to_account,
+        category_source,
+        remark,
+        deleted
+        ) VALUES
+        <foreach collection="toInsert" item="item" separator=",">
+            (
+            #{item.userId},
+            #{item.txnTime},
+            #{item.txnType},
+            #{item.amount},
+            #{item.categoryId},
+            #{item.merchant},
+            #{item.product},
+            #{item.paymentMethod},
+            #{item.status},
+            #{item.txnNo},
+            #{item.mchNo},
+            #{item.fromAccount},
+            #{item.toAccount},
+            #{item.categorySource},
+            #{item.remark},
+            #{item.deleted}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateById">
+        UPDATE t_bill
+        <set>
+            <if test="u.categoryId != null">
+                category_id = #{u.categoryId},
+             <!--记录这条账单的分类是谁给的，用于后续查询-->
+                category_source = 'MANUAL',
+            </if>
+            <if test="u.remark != null">
+                remark = #{u.remark},
+            </if>
+        </set>
+        WHERE id = #{id} AND user_id = #{userId} AND deleted = 0
+    </update>
+
+    <!--软删除，deleted = 1-->
+    <delete id="softDelete">
+        UPDATE t_bill
+        SET deleted = 1
+        WHERE id = #{id} AND user_id = #{userId} AND deleted = 0
+    </delete>
+
+    <select id="selectExistingNos" resultType="java.lang.String">
+        SELECT txn_no
+        FROM t_bill
+        WHERE user_id = #{userId}
+        AND txn_no IN
+        <foreach collection="nos" item="no" open="(" separator="," close=")">
+            #{no}
+        </foreach>
+    </select>
+
+
+
+
+<!--    分页查询和条件查询-->
+    <!-- ==================== 列表查询的公共条件 ==================== -->
+    <sql id="pageWhere">
+        <where>
+            b.user_id = #{userId}
+            AND b.deleted = 0
+
+            <if test="p.startDate != null">
+                AND b.txn_time &gt;= #{p.startDate}
+            </if>
+
+            <if test="p.endDate != null">
+                AND b.txn_time &lt; DATE_ADD(#{p.endDate}, INTERVAL 1 DAY)
+            </if>
+
+            <if test="p.type != null and p.type != ''">
+                AND b.txn_type = #{p.type}
+            </if>
+
+            <if test="p.categoryId != null">
+                AND b.category_id = #{p.categoryId}
+            </if>
+
+            <if test="p.merchant != null and p.merchant != ''">
+                AND b.merchant LIKE CONCAT('%', #{p.merchant}, '%')
+            </if>
+
+            <if test="p.minAmount != null">
+                AND b.amount &gt;= #{p.minAmount}
+            </if>
+
+            <if test="p.maxAmount != null">
+                AND b.amount &lt;= #{p.maxAmount}
+            </if>
+        </where>
+    </sql>
+
+
+    <!-- ==================== 分页列表 ==================== -->
+    <select id="pageSelect" resultType="com.example.fin.dto.BillVO">
+        SELECT
+        b.id,
+        b.txn_time,
+        b.txn_type                      AS type,
+        b.amount,
+        b.category_id,
+        COALESCE(c.name, '未分类')       AS category_name,
+        b.merchant,
+        b.product,
+        b.payment_method,
+        b.status,
+        b.txn_no,
+        b.from_account,
+        b.to_account,
+        b.remark
+        FROM t_bill b
+        LEFT JOIN t_category c ON c.id = b.category_id
+        <include refid="pageWhere"/>
+        ORDER BY b.txn_time DESC, b.id DESC
+    </select>
+
+    <!--根据ID查询单条记录-->
+    <select id="selectById" resultType="com.example.fin.dto.BillVO">
+        SELECT
+            b.id, b.txn_time, b.txn_type AS type, b.amount, b.category_id,
+            COALESCE(c.name, '未分类') AS category_name,
+            b.merchant, b.product, b.payment_method, b.status,
+            b.txn_no, b.mch_no, b.from_account, b.to_account, b.remark
+        FROM t_bill b
+                 LEFT JOIN t_category c ON c.id = b.category_id
+        WHERE b.id = #{id} AND b.user_id = #{userId} AND b.deleted = 0
+    </select>
+
+</mapper>

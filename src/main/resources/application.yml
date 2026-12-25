@@ -3,3 +3,23 @@ spring:
     active: dev
   application:
     name: fin
+
+
+  # ↓ 新增：上传文件大小限制
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+
+
+agent:
+  base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+  api-key: ${DEEPSEEK_API_KEY:}
+  model: ${DEEPSEEK_MODEL:deepseek-chat}
+#  思考最多5步
+  max-steps: 5
+#  最大返回行数
+  max-rows: 50
+#  超时时间
+  timeout-seconds: 60

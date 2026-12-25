@@ -1,0 +1,113 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>收支趋势 · Fin 个人财务数据平台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312433B'/%3E%3Cpath d='M8 23V14M13.3 23V9M18.6 23v-6M24 23v-9' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="eyebrow">Trend</div>
+        <h1 class="page-title">收支趋势</h1>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <div class="segmented" id="span-switch" role="group" aria-label="时间跨度">
+          <button class="is-active" data-value="0">全部</button>
+          <button data-value="6">近 6 个月</button>
+          <button data-value="12">近 12 个月</button>
+        </div>
+        <button class="btn btn-sm" data-refresh aria-label="刷新">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="page">
+      <div id="insight-slot" style="margin-bottom:16px"></div>
+
+      <section class="tiles" id="tiles">
+        <div class="tile">
+          <div class="tile-label">累计收入</div>
+          <div class="tile-value is-ok" id="t1">—</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">累计支出</div>
+          <div class="tile-value is-err" id="t2">—</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">净结余</div>
+          <div class="tile-value" id="t3">—</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">月均支出</div>
+          <div class="tile-value" id="t4">—</div>
+        </div>
+      </section>
+
+      <section class="card section">
+        <div class="card-head has-border">
+          <div>
+            <div class="card-title">月度收支</div>
+            <div class="card-sub" id="chart-sub">收入与支出按自然月聚合 · 悬停查看数值</div>
+          </div>
+          <div class="card-tools">
+            <span class="legend-item" style="font-size:12px">
+              <span class="legend-dot" style="background:#1B7F5B"></span>收入
+            </span>
+            <span class="legend-item" style="font-size:12px;margin-left:14px">
+              <span class="legend-dot" style="background:#C0452D"></span>支出
+            </span>
+          </div>
+        </div>
+        <div class="card-pad" id="chart-slot">
+          <div class="skeleton" style="height:280px;border-radius:12px"></div>
+        </div>
+      </section>
+
+      <section class="card section">
+        <div class="card-head has-border">
+          <div>
+            <div class="card-title">月度明细</div>
+            <div class="card-sub" id="table-sub">—</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width:160px">月份</th>
+                <th class="th-right">收入</th>
+                <th class="th-right">支出</th>
+                <th class="th-right">结余</th>
+                <th class="th-right" style="width:110px">笔数</th>
+              </tr>
+            </thead>
+            <tbody id="tbody">
+              <tr><td colspan="5"><div class="skeleton" style="height:200px;border-radius:0"></div></td></tr>
+            </tbody>
+            <tfoot id="tfoot"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <p class="note" style="margin-top:26px">
+        趋势页的数据由 <code>GET /api/bills</code> 明细在前端按自然月聚合（后端 <code>/api/stats/trend</code> 尚未实现）·
+        缺月补 0，因此折线不会断 · 转账不参与收支，只计入笔数
+      </p>
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/trend.js"></script>
+</body>
+</html>

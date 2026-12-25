@@ -1,0 +1,128 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>总览 · Fin 个人财务数据平台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312433B'/%3E%3Cpath d='M8 23V14M13.3 23V9M18.6 23v-6M24 23v-9' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="eyebrow">Overview</div>
+        <h1 class="page-title">财务总览</h1>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <div class="rangebar" data-range>
+          <div class="pills">
+            <button class="pill is-active" data-preset="all">全部</button>
+            <button class="pill" data-preset="thisMonth">本月</button>
+            <button class="pill" data-preset="lastMonth">上月</button>
+            <button class="pill" data-preset="d90">近 90 天</button>
+            <button class="pill" data-preset="custom">自定义</button>
+          </div>
+          <div class="range-custom">
+            <input class="input" type="date" data-start aria-label="开始日期">
+            <span class="range-dash">—</span>
+            <input class="input" type="date" data-end aria-label="结束日期">
+          </div>
+        </div>
+        <button class="btn btn-sm" data-refresh aria-label="刷新">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- KPI -->
+      <section class="kpi-grid" id="kpi">
+        <article class="kpi is-income">
+          <div class="kpi-top">
+            <span class="kpi-label">总收入</span>
+            <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg></span>
+          </div>
+          <div class="kpi-value" id="kpi-income"><span class="cur">¥</span>—</div>
+          <div class="kpi-meta" id="kpi-income-meta">—</div>
+        </article>
+        <article class="kpi is-expense">
+          <div class="kpi-top">
+            <span class="kpi-label">总支出</span>
+            <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg></span>
+          </div>
+          <div class="kpi-value" id="kpi-expense"><span class="cur">¥</span>—</div>
+          <div class="kpi-meta" id="kpi-expense-meta">—</div>
+        </article>
+        <article class="kpi is-balance">
+          <div class="kpi-top">
+            <span class="kpi-label">结余</span>
+            <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M12 3v18"/></svg></span>
+          </div>
+          <div class="kpi-value" id="kpi-balance"><span class="cur">¥</span>—</div>
+          <div class="kpi-meta">收入 − 支出，不含转账</div>
+        </article>
+        <article class="kpi is-transfer">
+          <div class="kpi-top">
+            <span class="kpi-label">转账</span>
+            <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg></span>
+          </div>
+          <div class="kpi-value" id="kpi-transfer"><span class="cur">¥</span>—</div>
+          <div class="kpi-meta" id="kpi-transfer-meta">中性交易，不计入收支</div>
+        </article>
+      </section>
+
+      <div class="section" id="insight-slot"></div>
+
+      <div id="empty-slot"></div>
+
+      <div class="section grid grid-2" id="content-grid" style="align-items:start">
+        <section class="card">
+          <div class="card-head has-border">
+            <div>
+              <div class="card-title">支出结构</div>
+              <div class="card-sub">按分类聚合，占比由金额计算</div>
+            </div>
+            <div class="card-tools">
+              <a class="btn btn-sm btn-ghost" href="stats.html">深入分析 →</a>
+            </div>
+          </div>
+          <div class="card-pad" id="donut-slot">
+            <div class="skeleton" style="height:196px;border-radius:12px"></div>
+          </div>
+          <div class="card-pad" id="donut-foot" style="border-top:1px solid var(--line-soft);padding-top:14px;padding-bottom:16px"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head has-border">
+            <div>
+              <div class="card-title">最近交易</div>
+              <div class="card-sub">最新 6 笔，按交易时间倒序</div>
+            </div>
+            <div class="card-tools">
+              <a class="btn btn-sm btn-ghost" href="bills.html">全部账单 →</a>
+            </div>
+          </div>
+          <div class="card-pad" id="recent-slot">
+            <div class="skeleton" style="height:220px;border-radius:12px"></div>
+          </div>
+        </section>
+      </div>
+
+      <p class="note" style="margin-top:26px">
+        数据来源：<code>GET /api/stats/monthly</code>、<code>GET /api/stats/category</code>、<code>GET /api/bills</code> ·
+        金额由后端以字符串返回，前端只做展示格式化 · 转账为中性交易，不参与结余
+      </p>
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/dashboard.js"></script>
+</body>
+</html>

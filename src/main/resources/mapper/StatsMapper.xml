@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.fin.mapper.StatsMapper">
+
+    <!-- 查询月度总览 -->
+    <select id="monthlyStats" resultType="com.example.fin.dto.MonthlyStatsVO">
+        SELECT
+        COALESCE(SUM(CASE WHEN txn_type = 'INCOME'   THEN amount END), 0) AS income,
+        COALESCE(SUM(CASE WHEN txn_type = 'EXPENSE'  THEN amount END), 0) AS expense,
+        COALESCE(SUM(CASE WHEN txn_type = 'TRANSFER' THEN amount END), 0) AS transfer_amount,
+        COALESCE(SUM(CASE WHEN txn_type = 'INCOME'   THEN 1 ELSE 0 END), 0) AS income_count,
+        COALESCE(SUM(CASE WHEN txn_type = 'EXPENSE'  THEN 1 ELSE 0 END), 0) AS expense_count,
+        COALESCE(SUM(CASE WHEN txn_type = 'TRANSFER' THEN 1 ELSE 0 END), 0) AS transfer_count
+        FROM t_bill
+        WHERE user_id = #{userId}
+        AND deleted = 0
+        <if test="startDate != null">
+            AND txn_time &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND txn_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+        </if>
+    </select>
+
+
+
+    <select id="categoryStats" resultType="com.example.fin.dto.CategoryStatsVO">
+        SELECT
+        b.category_id,
+        COALESCE(c.name, '未分类') AS category_name,
+        SUM(b.amount)              AS amount,
+        COUNT(*)                   AS count
+        FROM t_bill b
+        LEFT JOIN t_category c ON c.id = b.category_id
+        <where>
+            b.user_id = #{userId}
+            AND b.deleted = 0
+            <!-- type 直接改为硬条件，因为service层去除了null或者空，防止床褥null直接查全部数据 -->
+            AND b.txn_type = #{type}
+            <!-- 补全的日期条件，完美复用之前的写法 -->
+            <if test="startDate != null">
+                AND b.txn_time &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND b.txn_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+            </if>
+        </where>
+        GROUP BY b.category_id, c.name
+        <!-- 相同金额按category_id排 -->
+       ORDER BY amount DESC, b.category_id ASC
+   </select>
+
+
+    <!-- 去数据库里查询“商户消费/收入排行榜，返回前limit个商户、金额和笔数 -->
+    <select id="topMerchants" resultType="com.example.fin.dto.MerchantStatsVO">
+        SELECT merchant,
+        SUM(amount) AS amount,
+        COUNT(*)    AS count
+        FROM t_bill
+        WHERE user_id = #{userId}
+        AND deleted = 0
+        AND txn_type = #{type}
+        <if test="startDate != null">
+            AND txn_time &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND txn_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+        </if>
+        GROUP BY merchant   <!-- 根据用户分组再通过上面的SUM(amount)计算总金额 -->
+        ORDER BY amount DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

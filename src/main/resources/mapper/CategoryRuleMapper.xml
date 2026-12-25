@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.fin.mapper.CategoryRuleMapper">
+    <!-- 记忆分类，即添加分类规则 -->
+    <insert id="upsert">
+        INSERT INTO t_category_rule (user_id, keyword, category_id, priority)
+        VALUES (#{userId}, #{keyword}, #{categoryId}, #{priority})
+        <!-- 如果关键词已存在，就转换为更新操作，更新分类ID和优先级 -->
+        ON DUPLICATE KEY UPDATE
+                             category_id = #{categoryId},
+                             priority    = #{priority},
+                             enabled     = 1
+    </insert>
+
+    <!-- 获取所有分类规则 -->
+    <select id="selectEnabled" resultType="com.example.fin.pojo.CategoryRule">
+        SELECT keyword, category_id, priority
+        FROM t_category_rule
+        WHERE user_id = #{userId} AND enabled = 1
+        ORDER BY priority ASC, CHAR_LENGTH(keyword) DESC, id ASC
+    </select>
+
+
+</mapper>

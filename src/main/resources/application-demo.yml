@@ -1,0 +1,29 @@
+# 在 IDEA 的“有效配置文件”中填 demo 即可加载本文件。
+# application.yml 仍提供公共配置。未指定环境时，项目继续使用 dev。
+server:
+  # 沿用前端当前访问的端口。切换到 demo 前，先停止占用 8080 的开发实例。
+  port: 8080
+
+spring:
+  datasource:
+    # 只连接本机演示库。启动前需单独准备 fin_demo、表结构和虚构账单。
+    url: jdbc:mysql://localhost:3306/fin_demo?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    # 优先使用演示账号，建议只授予它访问 fin_demo 的权限。
+    # 未设置 DEMO_DB_* 时，沿用 IDEA 中的 DB_USERNAME 和 DB_PASSWORD。
+    username: ${DEMO_DB_USERNAME:${DB_USERNAME:root}}
+    password: ${DEMO_DB_PASSWORD:${DB_PASSWORD:}}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis:
+  # demo 与 dev 共用 Mapper 和实体类。切换环境后，同一条 SQL 会查询演示库。
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.example.fin.pojo
+  configuration:
+    # 把数据库列名 txn_time 映射到 Java 属性 txnTime。
+    map-underscore-to-camel-case: true
+
+agent:
+  # 复制 IDEA 运行配置时可能带上开发密钥。此处单独指定演示密钥，避免意外计费。
+  # 留空时 AI 问答不可用。需要真实问答时，在演示配置中设置 DEMO_DEEPSEEK_API_KEY。
+  # FakeLlmClient 位于 src/test，正常启动 demo 时不会加载它。
+  api-key: "${DEMO_DEEPSEEK_API_KEY:}"

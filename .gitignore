@@ -22,3 +22,5 @@ Thumbs.db
 # 本地配置（如果以后放密码）
 application-local.yml
 *.xlsx
+
+!/src/test/resources/bills/wechat-test.xlsx

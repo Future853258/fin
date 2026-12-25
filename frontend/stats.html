@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>分类分析 · Fin 个人财务数据平台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312433B'/%3E%3Cpath d='M8 23V14M13.3 23V9M18.6 23v-6M24 23v-9' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="eyebrow">Breakdown</div>
+        <h1 class="page-title">分类分析</h1>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <div class="segmented" id="type-switch" role="group" aria-label="统计类型">
+          <button class="is-active" data-value="EXPENSE">支出</button>
+          <button data-value="INCOME">收入</button>
+        </div>
+        <div class="rangebar" data-range>
+          <div class="pills">
+            <button class="pill is-active" data-preset="all">全部</button>
+            <button class="pill" data-preset="thisMonth">本月</button>
+            <button class="pill" data-preset="lastMonth">上月</button>
+            <button class="pill" data-preset="d90">近 90 天</button>
+            <button class="pill" data-preset="custom">自定义</button>
+          </div>
+          <div class="range-custom">
+            <input class="input" type="date" data-start aria-label="开始日期">
+            <span class="range-dash">—</span>
+            <input class="input" type="date" data-end aria-label="结束日期">
+          </div>
+        </div>
+        <button class="btn btn-sm" data-refresh aria-label="刷新">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="page">
+      <div id="insight-slot" style="margin-bottom:16px"></div>
+
+      <section class="tiles" id="tiles">
+        <div class="tile">
+          <div class="tile-label" id="t1-label">合计支出</div>
+          <div class="tile-value" id="t1">—</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">交易笔数</div>
+          <div class="tile-value" id="t2">—</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">涉及分类</div>
+          <div class="tile-value" id="t3">—</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">平均单笔</div>
+          <div class="tile-value" id="t4">—</div>
+        </div>
+      </section>
+
+      <section class="section grid grid-2">
+        <div class="card">
+          <div class="card-head has-border">
+            <div>
+              <div class="card-title">占比结构</div>
+              <div class="card-sub" id="donut-sub">按分类聚合 · 悬停查看明细</div>
+            </div>
+          </div>
+          <div class="card-pad" id="donut-slot">
+            <div class="skeleton" style="height:196px;border-radius:12px"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head has-border">
+            <div>
+              <div class="card-title">金额排行</div>
+              <div class="card-sub">Top 8 · 按金额倒序</div>
+            </div>
+          </div>
+          <div class="card-pad" id="bars-slot">
+            <div class="skeleton" style="height:200px;border-radius:12px"></div>
+          </div>
+          <div class="card-pad" style="padding-top:0">
+            <div class="card-sub" id="bars-hint"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card section">
+        <div class="card-head has-border">
+          <div>
+            <div class="card-title">分类明细</div>
+            <div class="card-sub" id="detail-sub">占比由金额计算，各行独立四舍五入到 4 位</div>
+          </div>
+          <div class="card-tools">
+            <a class="btn btn-sm btn-ghost" href="bills.html?type=EXPENSE&categoryId=0">处理未分类 →</a>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width:200px">分类</th>
+                <th class="th-right" style="width:150px">金额</th>
+                <th class="th-right" style="width:100px">笔数</th>
+                <th>占比</th>
+              </tr>
+            </thead>
+            <tbody id="detail-body">
+              <tr><td colspan="4"><div class="skeleton" style="height:180px;border-radius:0"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="note" style="margin-top:26px">
+        数据来源：<code>GET /api/stats/category</code> · 转账不参与（分类占比只看收支）·
+        当前 W2 阶段尚未实现分类接口，编辑分类的下拉选项与 <code>t_category</code> 种子数据保持一致
+      </p>
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/stats.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 财务助手 · Fin 个人财务数据平台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312433B'/%3E%3Cpath d='M8 23V14M13.3 23V9M18.6 23v-6M24 23v-9' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="eyebrow">AI Assistant</div>
+        <h1 class="page-title">AI 财务助手</h1>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <span class="agent-pill" title="模型只能调用后端白名单工具，不能直接写 SQL">
+          <span class="agent-dot"></span>受限工具调用
+        </span>
+        <button class="btn btn-sm" id="agent-clear" type="button">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12"/><path d="M10 11v5M14 11v5"/></svg>
+          清空会话
+        </button>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="agent-layout">
+        <!-- 左侧：推荐问题 + 说明 -->
+        <aside class="agent-aside">
+          <section class="card agent-side-card">
+            <div class="agent-side-head">
+              <div class="card-title">可以这样问</div>
+              <div class="card-sub">点击直接发送</div>
+            </div>
+
+            <div class="agent-suggests" id="agent-suggests">
+              <button class="suggest" type="button" data-q="全部支出多少？">
+                <span>全部支出多少？</span>
+                <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </button>
+              <button class="suggest" type="button" data-q="餐饮和购物各多少？">
+                <span>餐饮和购物各多少？</span>
+                <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </button>
+              <button class="suggest" type="button" data-q="哪些账单还没分类？">
+                <span>哪些账单还没分类？</span>
+                <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </button>
+              <button class="suggest" type="button" data-q="最近 5 笔支出是什么？">
+                <span>最近 5 笔支出是什么？</span>
+                <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </button>
+              <button class="suggest" type="button" data-q="哪个商户支出最高？">
+                <span>哪个商户支出最高？</span>
+                <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </button>
+            </div>
+
+            <div class="agent-tip">
+              <b>Agent 怎么工作</b>
+              <ul>
+                <li>先调用后端工具查真实账单</li>
+                <li>再基于查询结果组织回答</li>
+                <li>不会直接写 SQL，也不会随便改数据</li>
+                <li>每次工具调用都写入 <code>t_agent_trace</code></li>
+              </ul>
+            </div>
+          </section>
+        </aside>
+
+        <!-- 右侧：聊天窗口 -->
+        <section class="card agent-chat">
+          <div class="chat-scroll" id="chat-scroll">
+            <div class="chat-welcome" id="chat-welcome">
+              <div class="chat-welcome-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>
+              </div>
+              <div>
+                <div class="chat-welcome-title">你好，我是你的财务助手</div>
+                <div class="chat-welcome-sub">
+                  我会先调用后端统计工具查真实账单，再基于结果回答。试试左边的建议问题，或者直接在下面输入。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-compose">
+            <textarea class="chat-input" id="chat-input" rows="1"
+                      placeholder="问点什么，比如：这个月餐饮花了多少？"
+                      aria-label="输入问题"></textarea>
+            <button class="btn btn-primary chat-send" id="chat-send" type="button">
+              <svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+              发送
+            </button>
+          </div>
+
+          <div class="chat-foot" id="chat-foot">
+            对话记住最近 5 轮 · 每次工具调用都会写入 <b>t_agent_trace</b>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/agent.js"></script>
+</body>
+</html>

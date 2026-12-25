@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>账单明细 · Fin 个人财务数据平台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312433B'/%3E%3Cpath d='M8 23V14M13.3 23V9M18.6 23v-6M24 23v-9' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" class="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="eyebrow">Transactions</div>
+        <h1 class="page-title">账单明细</h1>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <span class="card-sub" id="list-summary">—</span>
+        <button class="btn btn-sm" data-refresh aria-label="刷新">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <a class="btn btn-sm btn-primary" href="import.html">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>导入账单
+        </a>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- 筛选 -->
+      <section class="card" style="margin-bottom:16px">
+        <div class="card-pad" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <div class="segmented" id="f-type" role="group" aria-label="交易类型">
+            <button class="is-active" data-value="">全部</button>
+            <button data-value="EXPENSE">支出</button>
+            <button data-value="INCOME">收入</button>
+            <button data-value="TRANSFER">转账</button>
+          </div>
+
+          <div class="range-custom">
+            <input class="input" type="date" id="f-start" style="width:118px" aria-label="开始日期">
+            <span class="range-dash">—</span>
+            <input class="input" type="date" id="f-end" style="width:118px" aria-label="结束日期">
+          </div>
+
+          <input class="input" id="f-merchant" placeholder="商户关键词，如 汕头" style="width:150px" aria-label="商户关键词">
+
+          <div class="range-custom">
+            <input class="input" id="f-min" inputmode="decimal" placeholder="最低金额" style="width:92px" aria-label="最低金额">
+            <span class="range-dash">~</span>
+            <input class="input" id="f-max" inputmode="decimal" placeholder="最高金额" style="width:92px" aria-label="最高金额">
+          </div>
+
+          <select class="select" id="f-cat" style="width:132px" aria-label="分类">
+            <option value="">全部分类</option>
+            <option value="0">未分类</option>
+            <optgroup label="支出">
+              <option value="1">餐饮</option><option value="2">交通</option><option value="3">购物</option>
+              <option value="4">居住</option><option value="5">娱乐</option><option value="6">医疗</option>
+              <option value="7">教育</option><option value="8">人情</option><option value="9">其他</option>
+            </optgroup>
+            <optgroup label="收入">
+              <option value="10">工资</option><option value="11">红包</option>
+              <option value="12">转账收款</option><option value="13">其他收入</option>
+            </optgroup>
+          </select>
+
+          <button class="btn btn-sm btn-ghost" id="f-reset" style="margin-left:auto">重置筛选</button>
+        </div>
+      </section>
+
+      <!-- 表格 -->
+      <section class="card">
+        <div class="card-head has-border">
+          <div>
+            <div class="card-title">交易流水</div>
+            <div class="card-sub" id="table-sub">按交易时间倒序 · 点击任意一行查看详情</div>
+          </div>
+          <div class="card-tools">
+            <select class="select" id="f-size" style="width:104px" aria-label="每页条数">
+              <option value="20">每页 20</option>
+              <option value="50">每页 50</option>
+              <option value="100">每页 100</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width:150px">时间</th>
+                <th style="width:88px">类型</th>
+                <th>交易对方 / 商品</th>
+                <th style="width:130px">分类</th>
+                <th style="width:120px" class="th-right">金额</th>
+                <th style="width:100px">状态</th>
+                <th style="width:40px"></th>
+              </tr>
+            </thead>
+            <tbody id="tbody">
+              <tr><td colspan="7" style="padding:0"><div class="skeleton" style="height:420px;border-radius:0"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-pad" style="display:flex;align-items:center;gap:12px;border-top:1px solid var(--line-soft);padding:14px 22px">
+          <span class="card-sub" id="page-info">—</span>
+          <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+            <button class="btn btn-sm" id="prev">上一页</button>
+            <button class="btn btn-sm" id="next">下一页</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- 详情抽屉 -->
+<div class="overlay" id="ov"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="账单详情">
+  <div class="drawer-head">
+    <div style="min-width:0">
+      <div class="eyebrow">Transaction</div>
+      <div class="drawer-amount" id="d-amount">—</div>
+      <div class="drawer-merchant" id="d-merchant">—</div>
+    </div>
+    <button class="btn btn-sm drawer-close" id="d-close" aria-label="关闭">
+      <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <dl class="kv">
+      <dt>交易时间</dt><dd id="d-time">—</dd>
+      <dt>交易类型</dt><dd id="d-type">—</dd>
+      <dt>支付方式</dt><dd id="d-pay">—</dd>
+      <dt>交易状态</dt><dd id="d-status">—</dd>
+      <dt>商品说明</dt><dd id="d-product">—</dd>
+      <dt>交易单号</dt><dd id="d-no" class="mono">—</dd>
+    </dl>
+
+    <label class="field">
+      <span class="field-label">分类</span>
+      <select class="select" id="d-cat"></select>
+      <span id="d-cat-hint" style="font-size:11.5px;color:var(--ink-3)"></span>
+    </label>
+
+    <div class="remember-box" id="d-remember-box">
+      <input type="checkbox" id="d-remember">
+      <label class="remember-text" for="d-remember">
+        <span class="remember-title">记住这个商户，下次自动分类</span>
+        <span class="remember-sub" id="d-remember-hint">勾选后，同一商户以后的账单会自动分到当前分类。</span>
+      </label>
+      <button type="button" class="remember-help" id="d-remember-help"
+              aria-label="记住商户说明" title="这是什么？">?</button>
+    </div>
+
+    <label class="field">
+      <span class="field-label">备注</span>
+      <textarea class="input" id="d-remark" placeholder="给这笔账单写点备注…"></textarea>
+    </label>
+
+    <p class="note" style="margin-top:4px">
+      只能改「分类」和「备注」。金额、时间、交易单号是跟微信对账的锚点，改了统计就不可信了。
+    </p>
+  </div>
+
+  <div class="drawer-foot">
+    <button class="btn btn-danger" id="d-del">删除</button>
+    <button class="btn btn-primary" id="d-save">保存修改</button>
+  </div>
+</aside>
+
+<!-- 记住商户说明弹窗 -->
+<div class="modal-mask" id="remember-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="remember-modal-title">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">Rule memory</div>
+        <h2 class="modal-title" id="remember-modal-title">记住商户是怎么工作的</h2>
+      </div>
+      <button type="button" class="btn btn-sm modal-close" id="remember-modal-close" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <p>勾选「记住这个商户」并保存后，系统会把下面这条规则写进 <code>t_category_rule</code>：</p>
+      <div class="remember-example">
+        <div><span>商户名</span><b id="m-merchant">—</b></div>
+        <div><span>分类</span><b id="m-category">—</b></div>
+      </div>
+      <p>以后导入同一商户的账单，会自动分到该分类，来源标记为 <code>RULE</code>。</p>
+      <ul>
+        <li>当前这条账单仍然是 <code>MANUAL</code>，不会被改成 <code>RULE</code>。</li>
+        <li>只有勾选才写规则；不勾选只改这一条。</li>
+        <li>商户名为空、太短（如“爸”“妈”）或纯数字时，不会写入规则。</li>
+      </ul>
+      <p class="note">记住的商户规则优先级为 10，高于默认规则（100）；同一商户再次记住时更新原规则，不会重复插入。</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-primary" id="remember-modal-ok">知道了</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/bills.js"></script>
+</body>
+</html>
